@@ -1,85 +1,53 @@
-"use client"; // to help with the interactive components 
+"use client";
 
-// This file should run on the client side (in the browser), not on the server.”
-
-import { useState } from "react"
-import { DndProvider, useDrag, useDrop } from "react-dnd";
-import { HTML5Backend } from "react-dnd-html5-backend";
+import { useState, useEffect } from "react";
 
 export default function Home() {
-  return (
-    <main style={{ textAlign: "center", padding: "50px" }}>
-      <h1>✨ Welcome to Room ✨</h1>
-      <p>Drag the character to explore the rooms!</p>
+  const [mousePos, setMousePos] = useState({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+  const [following, setFollowing] = useState(false);
 
-      <DndProvider backend={HTML5Backend}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: "40px",
-            alignItems: "center",
-            flexWrap: "wrap",
-            marginTop: "40px",
-          }}
-        >
-          <Character />
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "30px",
-              flexWrap: "wrap",
-            }}
-          >
-            <ImageSpot id="music" image="./folder.png" text="🎶 Welcome to the Music Room!" />
-            <ImageSpot id="fashion" image="./folder.png" text="👗 Welcome to the Fashion Room!" />
-            <ImageSpot id="travel" image="./folder.png" text="🌍 Welcome to the Travel Room!" />
-            <ImageSpot id="culture" image="./folder.png" text="🎭 Welcome to the Culture Room!" />
-          </div>
-        </div>
-      </DndProvider>
-    </main>
-  );
-}
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (following) {
+        setMousePos({ x: e.clientX, y: e.clientY });
+      }
+    };
+    window.addEventListener("mousemove", handleMouseMove);
 
-function Character() {
-  const [{ isDragging }, drag] = useDrag(() => ({
-    type: "CHARACTER",
-    collect: (monitor) => ({
-      isDragging: !!monitor.isDragging(),
-    }),
-  }));
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, [following]);
 
   return (
-    <img
-      ref={drag}
-      src="/hello-kitty.png"
-      alt="Character"
+    <div
       style={{
-        width: "120px",
-        cursor: "grab",
-        opacity: isDragging ? 0.0 : 1,
+        width: "100vw",
+        height: "100vh",
+        backgroundImage: "url('/homepage.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        position: "relative",
       }}
-    />
-  );
-}
+    >
+      {/* Hello Kitty character */}
+      <img
+        src="/hello-kitty.png"
+        alt="Character"
+        onClick={() => setFollowing(!following)} 
+        style={{
+          width: "120px",
+          position: "absolute",
+          top: mousePos.y - 60, 
+          left: mousePos.x - 60,
+          cursor: "pointer",
+          transition: "top 0.05s, left 0.05s", 
+        }}
+      />
 
-function ImageSpot({ id, image, text }) {
-  const [showText, setShowText] = useState(false);
-
-  const [{ isOver }, drop] = useDrop(() => ({
-    accept: "CHARACTER",
-    drop: () => setShowText(true),
-    collect: (monitor) => ({
-      isOver: !!monitor.isOver(),
-    }),
-  }));
-
-  return (
-    <div ref={drop}>
-      <img src={image} alt={id} />
-      {showText && <div>{text}</div>}
+      <img
+        src="/folder.png"
+        alt="Folder"
+        style={{ position: "absolute", top: "20px", left: "20px", width: "80px" }}
+      />
     </div>
   );
 }
